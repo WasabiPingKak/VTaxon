@@ -53,6 +53,12 @@ psql --host=<host> --port=<port> --username=<user> \
 - 每週一、四 UTC 16:00（台灣時間 00:00）自動執行
 - 也可在 GitHub Actions 頁面手動觸發（workflow_dispatch）
 
+### 防止排程被自動停用
+
+公開 repo 連續 60 天沒有 push，GitHub 會自動停用排程 workflow。
+workflow 最後一步會呼叫 GitHub API 重新啟用自己（需要 `actions: write` 權限），
+每次執行都會重置 60 天計時，所以專案閒置時備份也會持續運作。
+
 ### GitHub Secret
 
 需要在 repo 的 Settings → Secrets and variables → Actions 設定：

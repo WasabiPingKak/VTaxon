@@ -6,6 +6,12 @@ on:
     - cron: '0 16 * * 1,4'
   workflow_dispatch: # 手動觸發
 
+# 公開 repo 60 天沒有 push，GitHub 會自動停用排程 workflow。
+# 最後一步會透過 API 重新啟用本 workflow 來重置計時，所以需要 actions: write。
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -42,3 +48,12 @@ jobs:
           name: db-backup-${{ github.run_id }}
           path: ${{ env.BACKUP_FILE }}
           retention-days: 90
+
+      - name: Keep scheduled workflow alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT \
+            "repos/${{ github.repository }}/actions/workflows/backup-db.yml/enable"
+          echo "Workflow re-enabled, 60-day inactivity timer reset."
